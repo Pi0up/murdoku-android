@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Magnifying glass handle -->
+    <path
+        android:strokeColor="#B45309"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:pathData="M65,65 L78,78" />
+    <!-- Magnifying glass rim -->
+    <path
+        android:fillColor="#F6F1E5"
+        android:strokeColor="#A61C1C"
+        android:strokeWidth="6"
+        android:pathData="M50,30 A20,20 0 1,1 49.99,30 Z" />
+    <!-- Stylized M inside lens -->
+    <path
+        android:strokeColor="#1E2630"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M39,59 L39,41 L50,52 L61,41 L61,59" />
+</vector>

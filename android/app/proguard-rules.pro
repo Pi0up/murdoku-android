@@ -1,0 +1,2 @@
+-keep class com.murdoku.game.engine.MurdokuNative { *; }
+-keep class com.murdoku.game.engine.** { *; }

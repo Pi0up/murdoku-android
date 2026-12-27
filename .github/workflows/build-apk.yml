@@ -1,0 +1,83 @@
+name: Build Murdoku Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Installer Rust et les cibles Android
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Installer cargo-ndk
+        uses: taiki-e/install-action@cargo-ndk
+
+      - name: Configurer Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platforms;android-35
+            build-tools;35.0.0
+            platform-tools
+            ndk;27.2.12479018
+
+      - name: Lancer les tests Rust (murdoku-core)
+        working-directory: rust
+        run: cargo test --release -p murdoku-core -- --nocapture
+
+      - name: Compiler les bibliothèques natives Rust (.so)
+        run: |
+          if [ -d "$ANDROID_HOME/ndk/27.2.12479018" ]; then
+            export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          else
+            LATEST_NDK="$(ls -1 "$ANDROID_HOME/ndk" | sort -V | tail -n 1)"
+            export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$LATEST_NDK"
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+          chmod +x scripts/build-rust-android.sh
+          ./scripts/build-rust-android.sh
+
+      - name: Configurer Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+
+      - name: Tests unitaires Android et build APK debug
+        working-directory: android
+        run: gradle testDebugUnitTest assembleDebug
+
+      - name: Vérifier la présence des bibliothèques Rust dans l'APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          unzip -l "$APK" | grep "lib/arm64-v8a/libmurdoku_jni.so"
+          unzip -l "$APK" | grep "lib/x86_64/libmurdoku_jni.so"
+          ls -lh "$APK"
+
+      - name: Publier l'APK en artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: murdoku-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

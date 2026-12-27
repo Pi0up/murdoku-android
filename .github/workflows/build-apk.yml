@@ -32,7 +32,7 @@ jobs:
           workspaces: rust
 
       - name: Installer cargo-ndk
-        uses: taiki-e/install-action@cargo-ndk
+        run: cargo install cargo-ndk --locked
 
       - name: Configurer Android NDK
         uses: android-actions/setup-android@v3

@@ -37,11 +37,12 @@ jobs:
       - name: Configurer Android NDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platforms;android-35
-            build-tools;35.0.0
-            platform-tools
-            ndk;27.2.12479018
+          packages: "platform-tools"
+
+      - name: Installer SDK 35 et NDK 27.2
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" "ndk;27.2.12479018"
 
       - name: Lancer les tests Rust (murdoku-core)
         working-directory: rust
